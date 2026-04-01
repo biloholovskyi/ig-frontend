@@ -1,28 +1,28 @@
-import { API_URL } from "@/constants";
+import { API_URL } from '@/constants'
+import { useAuthStore } from '@/stores/auth.store'
 
-interface FetchOptions extends RequestInit {
-  token?: string;
-}
+type FetchOptions = RequestInit
 
 export async function apiFetch<T>(
   path: string,
-  options: FetchOptions = {}
+  options: FetchOptions = {},
 ): Promise<T> {
-  const { token, headers, ...rest } = options;
+  const { headers, ...rest } = options
+  const accessToken = useAuthStore.getState().accessToken
 
   const res = await fetch(`${API_URL}${path}`, {
     headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...headers,
     },
     ...rest,
-  });
+  })
 
   if (!res.ok) {
-    const error = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(error.message ?? "Request failed");
+    const error = await res.json().catch(() => ({ message: res.statusText }))
+    throw new Error(error.message ?? 'Request failed')
   }
 
-  return res.json() as Promise<T>;
+  return res.json() as Promise<T>
 }
